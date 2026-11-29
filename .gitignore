@@ -7,3 +7,4 @@ __pycache__/
 *.egg-info/
 .vscode/
 tests/fixtures/
+eval/.llm_cache.json

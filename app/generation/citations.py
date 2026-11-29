@@ -25,5 +25,7 @@ def extract_citations(answer: str, sources: list[RetrievedChunk]) -> list[Citati
 def unsupported_numbers(answer: str, sources: list[RetrievedChunk]) -> list[str]:
     """Numbers in the answer that appear in no source: a cheap hallucination signal."""
     source_text = normalize_for_embedding(" ".join(s.chunk.text for s in sources))
-    answer_text = normalize_for_embedding(_MARKER.sub("", answer))
+    # numbers on a line that shows a calculation ("=") are derived, not quoted: not checked
+    lines = [ln for ln in _MARKER.sub("", answer).splitlines() if "=" not in ln]
+    answer_text = normalize_for_embedding("\n".join(lines))
     return [n for n in _NUMBER.findall(answer_text) if n not in source_text]

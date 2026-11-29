@@ -56,3 +56,15 @@ def test_sentinel_answers_in_the_question_language():
         "ما هي العاصمة؟", "ctx", [make_hit()]
     )
     assert "المستندات" in answer.text and not answer.grounded
+
+
+def test_computed_numbers_on_an_equation_line_are_not_flagged():
+    hit = make_hit("The fee is 10 and the tax is 20.")
+    reply = "The fee is 10 and the tax is 20 [1].\nTotal: 10 + 20 = 30"
+    assert AnswerGenerator(FakeLLM(reply)).generate("q", "ctx", [hit]).grounded
+
+
+def test_invented_numbers_outside_equation_lines_are_still_flagged():
+    hit = make_hit("The fee is 10 and the tax is 20.")
+    reply = "The fee is 99 [1].\nTotal: 10 + 20 = 30"
+    assert not AnswerGenerator(FakeLLM(reply)).generate("q", "ctx", [hit]).grounded

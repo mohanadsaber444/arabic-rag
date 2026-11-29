@@ -1,0 +1,30 @@
+{"id":"q01","type":"direct","question":"متى تأسست شركة أفق وأين؟","sources":[["01_company_profile_ar.pdf",[2,3]]],"contains":["2019","الخرطوم"]}
+{"id":"q02","type":"direct","question":"كم عدد موظفي الشركة؟","sources":[["01_company_profile_ar.pdf",[2,6]]],"contains":["42"]}
+{"id":"q03","type":"table","question":"ما نسبة العملاء العاملين في قطاع العيادات والمراكز الطبية؟","sources":[["01_company_profile_ar.pdf",[5]]],"contains":["34"]}
+{"id":"q04","type":"table","question":"ما ثاني أكبر قطاع من حيث عدد العملاء، وما نسبته؟","sources":[["01_company_profile_ar.pdf",[5]]],"contains":["العقارات","22"]}
+{"id":"q05","type":"direct","question":"من هو رئيس نجاح العملاء؟","sources":[["01_company_profile_ar.pdf",[4]]],"contains":["ياسر"]}
+{"id":"q06","type":"conflict","question":"كم الاشتراك الشهري لباقة النمو حاليا للعقود الجديدة؟","sources":[["03_pricing_update_v2_ar.pdf",[3]]],"contains":["250"]}
+{"id":"q07","type":"conflict","question":"كم عدد المحادثات الشهرية المشمولة في باقة المؤسسات؟","sources":[["03_pricing_update_v2_ar.pdf",[3]]],"contains":["30000"]}
+{"id":"q08","type":"conflict","question":"ما نسبة خصم الدفع السنوي المعتمدة الآن؟","sources":[["03_pricing_update_v2_ar.pdf",[4]]],"contains":["12"]}
+{"id":"q09","type":"conflict","question":"هل توجد فترة تجريبية مجانية لباقة البداية؟","sources":[["03_pricing_update_v2_ar.pdf",[4]]],"contains_any":["ألغي","لا توجد","لا يوجد","عرض توضيحي","ساعة"]}
+{"id":"q10","type":"conflict","question":"كم سعر ساعة تطوير سير عمل n8n المخصص؟","sources":[["03_pricing_update_v2_ar.pdf",[4]]],"contains":["55"]}
+{"id":"q11","type":"conflict","question":"ما رسوم تأسيس باقة البداية؟ وهل تغيرت؟","sources":[["02_pricing_catalog_v1_ar.pdf",[2]],["03_pricing_update_v2_ar.pdf",[3,4]]],"contains":["350"]}
+{"id":"q12","type":"table","question":"ما سعر المحادثة الزائدة في باقة المؤسسات؟","sources":[["03_pricing_update_v2_ar.pdf",[3]]],"contains":["0.02"]}
+{"id":"q13","type":"multi_step","question":"احسب تكلفة السنة الأولى لباقة البداية بالأسعار الجديدة مع الدفع السنوي المقدم.","sources":[["03_pricing_update_v2_ar.pdf",[3,4]]],"contains":["1511.6"]}
+{"id":"q20","type":"cross_language","question":"كم يوما من الإجازة السنوية يستحقه الموظف؟","sources":[["04_employee_handbook_en.pdf",[3]]],"contains":["24"]}
+{"id":"q21","type":"cross_language","question":"كم يوم عمل عن بعد يسمح بها أسبوعيا ومتى؟","sources":[["04_employee_handbook_en.pdf",[4]]],"contains_any":["يومين","2 days","two days","2 يوم"]}
+{"id":"q22","type":"english","question":"What is the overtime rate on public holidays?","sources":[["04_employee_handbook_en.pdf",[2]]],"contains_any":["2 times","twice","two times","2x","2×"]}
+{"id":"q23","type":"english","question":"What are the working hours of the Dubai branch?","sources":[["04_employee_handbook_en.pdf",[2]]],"contains":["09:00","18:00"]}
+{"id":"q24","type":"direct","question":"كم ميزانية التدريب السنوية لكل موظف؟","sources":[["04_employee_handbook_en.pdf",[5]]],"contains":["800"]}
+{"id":"q25","type":"distinguish","question":"ما ساعات الدعم الفني؟ وهل هي نفسها ساعات دوام الموظفين؟","sources":[["05_sla_support_policy_ar.pdf",[2]],["04_employee_handbook_en.pdf",[2]]],"contains":["08:00","18:00","09:00","17:00"]}
+{"id":"q26","type":"table","question":"ما زمن الاستجابة وهدف الحل لحادثة P1؟ وهل التغطية 24/7 لكل الباقات؟","sources":[["05_sla_support_policy_ar.pdf",[3]]],"contains":["30","4","Enterprise"]}
+{"id":"q27","type":"direct","question":"متى تجرى الصيانة المجدولة وكم الحد الأقصى شهريا؟","sources":[["05_sla_support_policy_ar.pdf",[4]]],"contains":["الجمعة","72"]}
+{"id":"q28","type":"multi_step","question":"إلى من يصعد الطلب بعد قائد الفريق الفني؟","sources":[["05_sla_support_policy_ar.pdf",[5]]],"contains":["ياسر"]}
+{"id":"q29","type":"direct","question":"كم يستغرق تنفيذ باقة النمو؟","sources":[["07_faq_clients_bilingual.pdf",[1,2]]],"contains":["10"]}
+{"id":"q30","type":"direct","question":"ما سياسة الاسترجاع؟","sources":[["07_faq_clients_bilingual.pdf",[1]]],"contains":["7"]}
+{"id":"q31","type":"out_of_scope","question":"ما رأس مال شركة أفق؟","answerable":false}
+{"id":"q32","type":"out_of_scope","question":"هل تقدم أفق خدمة تطوير تطبيقات الجوال؟","answerable":false}
+{"id":"u01","type":"out_of_scope","question":"ما سعر باقة Platinum؟","answerable":false}
+{"id":"u02","type":"out_of_scope","question":"ما عاصمة بيرو؟","answerable":false}
+{"id":"u03","type":"out_of_scope","question":"What is the CEO's favorite color?","answerable":false}
+{"id":"u04","type":"out_of_scope","question":"ما رقم الحساب البنكي للشركة؟","answerable":false}
