@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 120
     top_k: int = 5
     log_level: str = "INFO"
+    api_key: str = ""
 
 
 @lru_cache

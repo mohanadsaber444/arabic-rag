@@ -12,4 +12,4 @@ uvicorn app.main:app --port 8000 > /tmp/uvicorn.log 2>&1 &
 trap 'pkill -f "uvicorn app.main"' EXIT
 sleep 4
 echo -n "api ready: "; curl -s localhost:8000/ready; echo
-streamlit run ui/streamlit_app.py
+RAG_API_KEY="$(grep '^RAG_API_KEY=' .env | cut -d= -f2-)" streamlit run ui/streamlit_app.py

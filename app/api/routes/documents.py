@@ -4,11 +4,16 @@ from fastapi import APIRouter, Depends, Path, UploadFile
 
 from app.api.deps import get_ingest, get_manage
 from app.api.schemas import DocumentOut
+from app.api.security import require_api_key
 from app.application.ingest_document import IngestDocument
 from app.application.manage_documents import ManageDocuments
 from app.config import get_settings
 
-router = APIRouter(prefix="/collections/{collection}/documents", tags=["documents"])
+router = APIRouter(
+    prefix="/collections/{collection}/documents",
+    tags=["documents"],
+    dependencies=[Depends(require_api_key)],
+)
 Collection = Annotated[str, Path(pattern=r"^[a-z0-9_-]{1,64}$")]  # keeps names and paths safe
 
 

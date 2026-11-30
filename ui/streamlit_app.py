@@ -4,6 +4,7 @@ import httpx
 import streamlit as st
 
 API = os.getenv("RAG_API_URL", "http://localhost:8000")
+HEADERS = {"X-API-Key": os.getenv("RAG_API_KEY", "")}
 
 st.set_page_config(page_title="Arabic RAG", layout="wide")
 st.markdown(
@@ -17,7 +18,7 @@ st.session_state.setdefault("messages", [])
 
 def call(method: str, path: str, **kwargs):
     try:
-        response = httpx.request(method, f"{API}{path}", timeout=300, **kwargs)
+        response = httpx.request(method, f"{API}{path}", timeout=300, headers=HEADERS, **kwargs)
     except httpx.HTTPError:
         st.error("Cannot reach the API. Is it running?")
         return None

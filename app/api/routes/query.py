@@ -4,9 +4,14 @@ from fastapi import APIRouter, Depends, Path
 
 from app.api.deps import get_answer
 from app.api.schemas import QueryIn, QueryOut
+from app.api.security import require_api_key
 from app.application.answer_question import AnswerQuestion
 
-router = APIRouter(prefix="/collections/{collection}", tags=["query"])
+router = APIRouter(
+    prefix="/collections/{collection}",
+    tags=["query"],
+    dependencies=[Depends(require_api_key)],
+)
 Collection = Annotated[str, Path(pattern=r"^[a-z0-9_-]{1,64}$")]
 
 

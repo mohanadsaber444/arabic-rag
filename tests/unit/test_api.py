@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_answer, get_ingest, get_manage
+from app.api.security import require_api_key
 from app.domain.errors import (
     DocumentNotFoundError,
     DuplicateDocumentError,
@@ -64,6 +65,7 @@ def client():
     app.dependency_overrides[get_ingest] = FakeIngest
     app.dependency_overrides[get_manage] = FakeManage
     app.dependency_overrides[get_answer] = FakeAnswer
+    app.dependency_overrides[require_api_key] = lambda: None
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -129,3 +131,45 @@ def test_ready_is_200_when_services_answer(client, monkeypatch):
     monkeypatch.setattr("app.api.routes.health.httpx.get", lambda *a, **k: httpx.Response(200))
     r = client.get("/ready")
     assert r.status_code == 200 and all(r.json().values())
+
+
+@pytest.fixture
+def secured(monkeypatch):
+    """Real key check: only the data layers are faked."""
+    from types import SimpleNamespace
+
+    monkeypatch.setattr("app.api.security.get_settings", lambda: SimpleNamespace(api_key="secret"))
+    app.dependency_overrides[get_manage] = FakeManage
+    app.dependency_overrides[get_answer] = FakeAnswer
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def test_missing_key_is_401(secured):
+    assert secured.get("/collections/hr/documents").status_code == 401
+
+
+def test_wrong_key_is_401(secured):
+    r = secured.get("/collections/hr/documents", headers={"X-API-Key": "nope"})
+    assert r.status_code == 401
+
+
+def test_correct_key_is_accepted(secured):
+    r = secured.get("/collections/hr/documents", headers={"X-API-Key": "secret"})
+    assert r.status_code == 200
+
+
+def test_health_needs_no_key(secured):
+    assert secured.get("/health").status_code == 200
+
+
+def test_unset_key_denies_everything(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr("app.api.security.get_settings", lambda: SimpleNamespace(api_key=""))
+    app.dependency_overrides[get_manage] = FakeManage
+    try:
+        r = TestClient(app).get("/collections/hr/documents", headers={"X-API-Key": ""})
+        assert r.status_code == 401
+    finally:
+        app.dependency_overrides.clear()
