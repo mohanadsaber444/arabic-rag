@@ -17,3 +17,8 @@ NOT_ENOUGH = {
     "ar": "لا تحتوي المستندات المتاحة على معلومات كافية للإجابة عن هذا السؤال.",
     "en": "The available documents do not contain enough information to answer this question.",
 }
+
+UNVERIFIED = {
+    "ar": "تعذّر التحقق من الإجابة بالرجوع إلى المصادر، لذلك لا تُعرض.",
+    "en": "The answer could not be verified against the sources, so it is not shown.",
+}

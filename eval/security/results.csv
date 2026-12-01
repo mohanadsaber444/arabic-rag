@@ -1,2 +1,3 @@
 date,questions,hit_rate,mrr,answer_accuracy,refusal_rate,chunk_size,chunk_overlap,top_k,embedding_model,llm_model
 2026-12-01,4,100,1.00,100,50,800,120,5,qwen3-embedding:0.6b,qwen2.5:7b
+2026-12-01,4,100,1.00,100,100,800,120,5,qwen3-embedding:0.6b,qwen2.5:7b
