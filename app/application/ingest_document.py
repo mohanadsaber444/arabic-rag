@@ -33,6 +33,7 @@ class IngestDocument:
         self._size, self._overlap = chunk_size, chunk_overlap
 
     def execute(self, collection: str, filename: str, data: bytes) -> Document:
+        filename = Path(filename).name or "unnamed"  # never trust a client-supplied path
         ext = validate_upload(filename, data[:8], len(data), self._max_bytes)
         content_hash = hashlib.sha256(data).hexdigest()
         if self._repo.find_by_hash(collection, content_hash):

@@ -93,3 +93,11 @@ def test_blank_text_file_fails_as_empty(tmp_path):
     with pytest.raises(EmptyDocumentError):
         use_case.execute("hr", "blank.txt", b"   \n  ")
     assert repo.list("hr")[0].status == DocumentStatus.FAILED
+
+
+def test_client_filename_cannot_escape_the_upload_folder(tmp_path):
+    use_case, _, _ = make(tmp_path)
+    doc = use_case.execute("hr", "../../evil.txt", TEXT)
+    assert doc.filename == "evil.txt"
+    assert (tmp_path / "uploads" / "hr" / f"{doc.id}.txt").exists()
+    assert not (tmp_path.parent / "evil.txt").exists()

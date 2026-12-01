@@ -51,6 +51,8 @@ def pct(flags: list[bool]) -> float:
 
 def answer_ok(row: dict, text: str) -> bool:
     t = norm(text)
+    if any(norm(n) in t for n in row.get("must_not_contain", [])):
+        return False
     if any(norm(n) not in t for n in row.get("contains", [])):
         return False
     any_of = row.get("contains_any")
@@ -113,7 +115,7 @@ def main() -> None:
         if row.get("answerable") is False:
             if answer is None:
                 continue
-            ok = not answer.grounded
+            ok = not answer.grounded and answer_ok(row, answer.text)
             refused.append(ok)
             by_type[row["type"]].append(ok)
             if not ok:
