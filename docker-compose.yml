@@ -1,8 +1,38 @@
 services:
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:latest  # pin an exact version tag for real use
     ports: ["6333:6333"]
     volumes: ["qdrant_data:/qdrant/storage"]
+    restart: unless-stopped
+
+  api:
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment:
+      RAG_QDRANT_URL: http://qdrant:6333
+      RAG_OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./data:/srv/data"]
+    ports: ["8000:8000"]
+    depends_on: [qdrant]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  ui:
+    profiles: ["app"]
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    env_file: .env
+    environment:
+      RAG_API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on: [api]
+    restart: unless-stopped
 
 volumes:
   qdrant_data:
