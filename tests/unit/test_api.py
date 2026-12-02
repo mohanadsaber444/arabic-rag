@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_answer, get_ingest, get_manage
+from app.api.ratelimit import query_limit, upload_limit
 from app.api.security import require_api_key
 from app.domain.errors import (
     DocumentNotFoundError,
@@ -66,6 +67,8 @@ def client():
     app.dependency_overrides[get_manage] = FakeManage
     app.dependency_overrides[get_answer] = FakeAnswer
     app.dependency_overrides[require_api_key] = lambda: None
+    app.dependency_overrides[upload_limit] = lambda: None
+    app.dependency_overrides[query_limit] = lambda: None
     yield TestClient(app)
     app.dependency_overrides.clear()
 

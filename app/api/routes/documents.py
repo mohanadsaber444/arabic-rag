@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, UploadFile
 
 from app.api.deps import get_ingest, get_manage
+from app.api.ratelimit import upload_limit
 from app.api.schemas import DocumentOut
 from app.api.security import require_api_key
 from app.application.ingest_document import IngestDocument
@@ -17,7 +18,7 @@ router = APIRouter(
 Collection = Annotated[str, Path(pattern=r"^[a-z0-9_-]{1,64}$")]  # keeps names and paths safe
 
 
-@router.post("", response_model=DocumentOut, status_code=201)
+@router.post("", response_model=DocumentOut, status_code=201, dependencies=[Depends(upload_limit)])
 def upload(
     file: UploadFile,
     collection: Collection,
