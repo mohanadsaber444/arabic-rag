@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 120
     top_k: int = 5
     log_level: str = "INFO"
+    log_json: bool = False
     api_key: str = ""
 
 
