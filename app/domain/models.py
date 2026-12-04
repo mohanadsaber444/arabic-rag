@@ -32,10 +32,6 @@ class ParsedDocument(BaseModel):
     needs_ocr: bool = False  # True when the file is a scan with no text layer
 
 
-
-
-
-
 class Chunk(BaseModel):
     id: str
     document_id: str

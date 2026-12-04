@@ -16,10 +16,13 @@ def make_pdf(path, texts):
 
 def test_one_parsed_page_per_pdf_page(tmp_path):
     path = tmp_path / "a.pdf"
-    make_pdf(path, [
-        "First page has enough text to count as real text.",
-        "Second page also has enough real text in it.",
-    ])
+    make_pdf(
+        path,
+        [
+            "First page has enough text to count as real text.",
+            "Second page also has enough real text in it.",
+        ],
+    )
     parsed = get_parser(".pdf").parse(path)
     assert [p.number for p in parsed.pages] == [1, 2]
     assert "First page" in parsed.pages[0].text

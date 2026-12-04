@@ -11,18 +11,24 @@ def visual(*segments, x=0.0, top=0.0):
     chars = []
     for text, ltr in reversed(segments):
         for ch in text if ltr else text[::-1]:
-            chars.append({"text": ch, "x0": x, "x1": x + WIDTH, "top": top, "bottom": top + 10, "size": 10})
+            chars.append(
+                {"text": ch, "x0": x, "x1": x + WIDTH, "top": top, "bottom": top + 10, "size": 10}
+            )
             x += WIDTH
     return chars
 
 
 def test_arabic_words_read_right_to_left():
-    chars = visual(("سياسة", False), (" ", False), ("مستوى", False), (" ", False), ("الخدمة", False))
+    chars = visual(
+        ("سياسة", False), (" ", False), ("مستوى", False), (" ", False), ("الخدمة", False)
+    )
     assert line_text(chars) == "سياسة مستوى الخدمة"
 
 
 def test_latin_phrase_inside_arabic_keeps_its_order():
-    chars = visual(("عبر", False), (" ", False), ("Ticket Portal", True), (" ", False), ("كتابيا", False))
+    chars = visual(
+        ("عبر", False), (" ", False), ("Ticket Portal", True), (" ", False), ("كتابيا", False)
+    )
     assert line_text(chars, page_rtl=True) == "عبر Ticket Portal كتابيا"
 
 
@@ -32,7 +38,9 @@ def test_number_and_currency_keep_their_order():
 
 
 def test_numbers_with_separators_are_not_reversed():
-    chars = visual(("الحد", False), (" ", False), ("1,000", True), (" ", False), ("و", False), ("08:00", True))
+    chars = visual(
+        ("الحد", False), (" ", False), ("1,000", True), (" ", False), ("و", False), ("08:00", True)
+    )
     assert line_text(chars) == "الحد 1,000 و08:00"
 
 
@@ -68,8 +76,6 @@ def test_english_line_on_an_arabic_page_stays_left_to_right():
     assert line_text(chars, page_rtl=True) == "Hello world"
 
 
-
-
 def test_percent_sign_stays_attached_to_its_number():
     chars = visual(("خصم", False), (" ", False), ("15%", True))
     assert line_text(chars) == "خصم 15%"
@@ -93,4 +99,4 @@ def test_correctly_stored_brackets_are_left_alone():
 
 def test_a_lone_closing_bracket_is_left_alone():
     chars = visual(("أ", False), (")", False), (" ", False), ("نص", False))
-    assert line_text(chars) == "أ) نص"    
+    assert line_text(chars) == "أ) نص"

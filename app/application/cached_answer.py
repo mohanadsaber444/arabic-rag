@@ -11,8 +11,14 @@ from app.domain.ports import DocumentRepo
 class CachedAnswerQuestion:
     """Caches answers per (collection, question, filters, documents state)."""
 
-    def __init__(self, inner, repo: DocumentRepo, max_items: int = 200,
-                 ttl_seconds: float = 3600, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self,
+        inner,
+        repo: DocumentRepo,
+        max_items: int = 200,
+        ttl_seconds: float = 3600,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self._inner, self._repo = inner, repo
         self._max, self._ttl, self._clock = max_items, ttl_seconds, clock
         self._items: OrderedDict[tuple, tuple[float, Answer]] = OrderedDict()
@@ -24,8 +30,9 @@ class CachedAnswerQuestion:
         normalized = " ".join(question.split()).casefold()
         return (collection, normalized, tuple(sorted(document_ids or [])), signature)
 
-    def execute(self, collection: str, question: str,
-                document_ids: list[str] | None = None) -> Answer:
+    def execute(
+        self, collection: str, question: str, document_ids: list[str] | None = None
+    ) -> Answer:
         key = self._key(collection, question, document_ids)
         now = self._clock()
         with self._lock:

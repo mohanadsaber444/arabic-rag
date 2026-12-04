@@ -53,7 +53,9 @@ def split_text(text: str, size: int, overlap: int) -> list[str]:
         if current and len(current) + len(piece) > size:
             chunks.append(current.strip())
             carry = _overlap_tail(current, overlap)
-            while carry and len(carry) + _gap(carry, piece) + len(piece) > size:  # drop the oldest words
+            while (
+                carry and len(carry) + _gap(carry, piece) + len(piece) > size
+            ):  # drop the oldest words
                 words = carry.split(None, 1)
                 carry = words[1] if len(words) > 1 else ""
             current = carry + (" " * _gap(carry, piece)) + piece
@@ -62,8 +64,6 @@ def split_text(text: str, size: int, overlap: int) -> list[str]:
     if current.strip():
         chunks.append(current.strip())
     return chunks
-
-
 
 
 def _is_arabic(c: str) -> bool:

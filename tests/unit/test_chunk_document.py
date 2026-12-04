@@ -5,13 +5,17 @@ ARABIC = "الشركة تقدم خدمات الأتمتة والمساعد ال�
 
 
 def make_doc(version=1):
-    return Document(id="doc-1", collection="hr", filename="policy.pdf", content_hash="h", version=version)
+    return Document(
+        id="doc-1", collection="hr", filename="policy.pdf", content_hash="h", version=version
+    )
 
 
 def make_parsed():
     page1 = " ".join(["صفحة أولى"] * 200) + "."
     page2 = "Second page is written in English only."
-    return ParsedDocument(pages=[ParsedPage(number=1, text=page1), ParsedPage(number=2, text=page2)])
+    return ParsedDocument(
+        pages=[ParsedPage(number=1, text=page1), ParsedPage(number=2, text=page2)]
+    )
 
 
 def test_language_of_arabic_english_mixed_and_numbers():
@@ -23,7 +27,12 @@ def test_language_of_arabic_english_mixed_and_numbers():
 
 def test_chunks_carry_the_metadata_of_their_document():
     chunk = chunk_document(make_doc(), make_parsed(), 800, 120)[0]
-    assert (chunk.filename, chunk.collection, chunk.document_id, chunk.document_version) == ("policy.pdf", "hr", "doc-1", 1)
+    assert (chunk.filename, chunk.collection, chunk.document_id, chunk.document_version) == (
+        "policy.pdf",
+        "hr",
+        "doc-1",
+        1,
+    )
 
 
 def test_ordinals_run_across_pages_without_gaps():
@@ -58,6 +67,8 @@ def test_a_new_version_gets_new_ids():
 
 
 def test_blank_pages_give_no_chunks():
-    parsed = ParsedDocument(pages=[ParsedPage(number=1, text="   \n "), ParsedPage(number=2, text="نص صالح")])
+    parsed = ParsedDocument(
+        pages=[ParsedPage(number=1, text="   \n "), ParsedPage(number=2, text="نص صالح")]
+    )
     chunks = chunk_document(make_doc(), parsed, 800, 120)
     assert [c.page for c in chunks] == [2]

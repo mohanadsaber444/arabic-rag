@@ -1,8 +1,9 @@
 from app.domain.models import RetrievedChunk
 
 
-def build_context(hits: list[RetrievedChunk],
-                  max_chars: int = 6000) -> tuple[str, list[RetrievedChunk]]:
+def build_context(
+    hits: list[RetrievedChunk], max_chars: int = 6000
+) -> tuple[str, list[RetrievedChunk]]:
     """Return the context text and the chunks actually used, numbered from 1."""
     ordered = sorted(hits, key=lambda h: (h.chunk.document_id, h.chunk.ordinal))
     used: list[RetrievedChunk] = []

@@ -4,8 +4,16 @@ from app.retrieval.retriever import Retriever
 
 
 def hit(doc, ordinal, score, text="نص", page=1):
-    c = Chunk(id=f"{doc}-{ordinal}", document_id=doc, document_version=1, collection="t",
-              filename=f"{doc}.pdf", ordinal=ordinal, page=page, text=text)
+    c = Chunk(
+        id=f"{doc}-{ordinal}",
+        document_id=doc,
+        document_version=1,
+        collection="t",
+        filename=f"{doc}.pdf",
+        ordinal=ordinal,
+        page=page,
+        text=text,
+    )
     return RetrievedChunk(chunk=c, score=score)
 
 

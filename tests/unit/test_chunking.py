@@ -1,3 +1,5 @@
+import itertools
+
 from app.ingestion.chunking import split_text
 
 ARABIC = "الشركة تقدم خدمات الأتمتة والمساعد الذكي للعملاء في السودان والسعودية والإمارات ومصر"
@@ -23,7 +25,7 @@ def test_no_chunk_exceeds_the_size():
 
 def test_consecutive_chunks_share_some_text():
     chunks = split_text(long_text(), 800, 120)
-    for first, second in zip(chunks, chunks[1:]):
+    for first, second in itertools.pairwise(chunks):
         assert set(first.split()[-5:]) & set(second.split()[:15])
 
 

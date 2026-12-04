@@ -9,12 +9,16 @@ from app.infrastructure.gemini_embedder import GeminiEmbedder
 
 def make_embedder(handler, **kwargs):
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    return GeminiEmbedder("secret-key", client=client, sleep=kwargs.pop("sleep", lambda s: None), **kwargs)
+    return GeminiEmbedder(
+        "secret-key", client=client, sleep=kwargs.pop("sleep", lambda s: None), **kwargs
+    )
 
 
 def ok_reply(request):
     count = len(json.loads(request.content)["requests"])
-    return httpx.Response(200, json={"embeddings": [{"values": [0.1, 0.2, 0.3]} for _ in range(count)]})
+    return httpx.Response(
+        200, json={"embeddings": [{"values": [0.1, 0.2, 0.3]} for _ in range(count)]}
+    )
 
 
 def test_texts_are_sent_in_batches_and_come_back_in_order():

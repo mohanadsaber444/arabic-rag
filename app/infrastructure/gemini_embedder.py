@@ -62,14 +62,18 @@ class GeminiEmbedder:
     def _post(self, url: str, body: dict) -> httpx.Response:
         for attempt in range(self._retries + 1):
             try:
-                response = self._client.post(url, json=body, headers={"x-goog-api-key": self._api_key})
+                response = self._client.post(
+                    url, json=body, headers={"x-goog-api-key": self._api_key}
+                )
             except httpx.HTTPError as exc:
                 problem = f"network error ({type(exc).__name__})"
             else:
                 if response.status_code == 200:
                     return response
                 if response.status_code not in RETRY_STATUS:
-                    raise ExternalServiceError(f"Gemini rejected the request (status {response.status_code})")
+                    raise ExternalServiceError(
+                        f"Gemini rejected the request (status {response.status_code})"
+                    )
                 problem = f"Gemini answered with status {response.status_code}"
             if attempt == self._retries:
                 raise ExternalServiceError(f"{problem}; gave up after {attempt + 1} attempts")

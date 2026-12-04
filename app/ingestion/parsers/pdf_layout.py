@@ -50,7 +50,11 @@ def _is_latin_letter(token: tuple[str, str]) -> bool:
 
 def _joins_latin_words(tokens: list[tuple[str, str]], j: int) -> bool:
     """A space keeps two words in one left-to-right run only between two Latin words."""
-    return 0 < j < len(tokens) - 1 and _is_latin_letter(tokens[j - 1]) and _is_latin_letter(tokens[j + 1])
+    return (
+        0 < j < len(tokens) - 1
+        and _is_latin_letter(tokens[j - 1])
+        and _is_latin_letter(tokens[j + 1])
+    )
 
 
 def _reverse_ltr_runs(tokens: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -129,9 +133,10 @@ def page_text(page) -> str:
     return "\n".join(t for t in lines if t)
 
 
-
-
-_PAGE_COUNTER = re.compile(r"\d+\s*/\s*\d+|(?:\u0635\u0641\u062d\u0629|page)\s*\d+(?:\s*(?:\u0645\u0646|of)\s*\d+)?", re.IGNORECASE)
+_PAGE_COUNTER = re.compile(
+    r"\d+\s*/\s*\d+|(?:\u0635\u0641\u062d\u0629|page)\s*\d+(?:\s*(?:\u0645\u0646|of)\s*\d+)?",
+    re.IGNORECASE,
+)
 
 
 def _line_key(line: str) -> str:
