@@ -82,3 +82,12 @@ class SqliteDocumentRepo:
     def delete(self, doc_id: str) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM documents WHERE id=?", (doc_id,))
+
+    def fail_stuck_processing(self, reason: str) -> int:
+        """Mark documents left in 'processing' (e.g. after a crash) as failed."""
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "UPDATE documents SET status='failed', error=? WHERE status='processing'",
+                (reason,),
+            )
+            return cursor.rowcount

@@ -1,16 +1,30 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.api.errors import register_error_handlers
 from app.api.routes import documents, health, query
 from app.config import get_settings
+from app.container import recover_stuck_documents
 
 logging.basicConfig(
     level=get_settings().log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s"
 )
 
-app = FastAPI(title="Arabic RAG", version="0.1.0")
+log = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        recover_stuck_documents()
+    except Exception:  # startup must not fail because of recovery
+        log.exception("startup recovery failed")
+    yield
+
+
+app = FastAPI(title="Arabic RAG", version="0.1.0", lifespan=lifespan)
 register_error_handlers(app)
 app.include_router(health.router)
 app.include_router(documents.router)

@@ -1,3 +1,4 @@
+import logging
 from functools import lru_cache
 
 from app.application.answer_question import AnswerQuestion
@@ -38,3 +39,13 @@ class Container:
 @lru_cache
 def get_container() -> Container:
     return Container(get_settings())
+
+
+def recover_stuck_documents() -> int:
+    """At startup: documents left in 'processing' by a crash become 'failed'."""
+    settings = get_settings()
+    repo = SqliteDocumentRepo(settings.data_dir / "rag.db")
+    count = repo.fail_stuck_processing("Interrupted by a restart; please upload again")
+    if count:
+        logging.getLogger(__name__).warning("recovered %d stuck documents", count)
+    return count
