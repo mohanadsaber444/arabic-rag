@@ -1,6 +1,7 @@
 from functools import lru_cache
 
 from app.application.answer_question import AnswerQuestion
+from app.application.cached_answer import CachedAnswerQuestion
 from app.application.ingest_document import IngestDocument
 from app.application.manage_documents import ManageDocuments
 from app.config import Settings, get_settings
@@ -31,6 +32,7 @@ class Container:
         )
         self.manage = ManageDocuments(self.repo, self.store, upload_dir)
         self.answer = AnswerQuestion(self.retriever, AnswerGenerator(self.llm))
+        self.cached_answer = CachedAnswerQuestion(self.answer, self.repo)
 
 
 @lru_cache

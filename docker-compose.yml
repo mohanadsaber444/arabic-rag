@@ -1,6 +1,6 @@
 services:
   qdrant:
-    image: qdrant/qdrant:latest  # pin an exact version tag for real use
+    image: qdrant/qdrant:latest
     ports: ["6333:6333"]
     volumes: ["qdrant_data:/qdrant/storage"]
     restart: unless-stopped
@@ -13,7 +13,7 @@ services:
       RAG_QDRANT_URL: http://qdrant:6333
       RAG_OLLAMA_URL: http://host.docker.internal:11434
     extra_hosts: ["host.docker.internal:host-gateway"]
-    volumes: ["./data:/srv/data"]
+    volumes: ["app_data:/srv/data"]
     ports: ["8000:8000"]
     depends_on: [qdrant]
     restart: unless-stopped
@@ -36,3 +36,4 @@ services:
 
 volumes:
   qdrant_data:
+  app_data:

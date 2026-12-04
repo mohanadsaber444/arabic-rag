@@ -13,4 +13,4 @@ def get_manage() -> ManageDocuments:
 
 
 def get_answer() -> AnswerQuestion:
-    return get_container().answer
+    return get_container().cached_answer

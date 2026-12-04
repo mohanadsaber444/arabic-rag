@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM mirror.gcr.io/library/python:3.13-slim
 WORKDIR /srv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
