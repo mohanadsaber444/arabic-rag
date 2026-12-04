@@ -29,19 +29,41 @@ def call(method: str, path: str, **kwargs):
     return response.json() if response.content else {}
 
 
+def ingest_file(collection: str, name: str, data: bytes) -> tuple[int, dict]:
+    try:
+        r = httpx.post(
+            f"{API}/collections/{collection}/documents",
+            files={"file": (name, data)},
+            headers=HEADERS,
+            timeout=300,
+        )
+    except httpx.HTTPError:
+        return 0, {"message": "تعذّر الوصول إلى الـ API"}
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    return r.status_code, body
+
+
 with st.sidebar:
     st.header("Documents")
     collection = st.text_input("Collection", value="default")
-    upload = st.file_uploader("Upload", type=["pdf", "docx", "txt", "md"])
-    if upload and st.button("Ingest"):
-        with st.spinner("Processing..."):
-            result = call(
-                "POST",
-                f"/collections/{collection}/documents",
-                files={"file": (upload.name, upload.getvalue())},
-            )
-        if result:
-            st.success(f"{result['filename']} is ready (v{result['version']})")
+    uploads = st.file_uploader(
+        "Upload", type=["pdf", "docx", "txt", "md"], accept_multiple_files=True
+    )
+    if uploads and st.button("Ingest"):
+        progress = st.progress(0.0)
+        for i, upload in enumerate(uploads, start=1):
+            with st.spinner(f"{upload.name} ({i}/{len(uploads)})..."):
+                code, body = ingest_file(collection, upload.name, upload.getvalue())
+            if code == 201:
+                st.success(f"✅ {upload.name}: تمت المعالجة (v{body['version']})")
+            elif code == 409 and body.get("error") == "DuplicateDocumentError":
+                st.info(f"ℹ️ {upload.name}: موجود مسبقاً وتمت معالجته من قبل")
+            else:
+                st.error(f"❌ {upload.name}: {body.get('message', f'فشل ({code})')}")
+            progress.progress(i / len(uploads))
     docs = call("GET", f"/collections/{collection}/documents") or []
     for doc in docs:
         left, right = st.columns([4, 1])
