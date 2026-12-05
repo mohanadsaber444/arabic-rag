@@ -1,6 +1,10 @@
+import re
+
 from pydantic import BaseModel, Field
 
 from app.domain.models import Answer, Document
+
+_MARKER = re.compile(r"\[(\d+)\]")
 
 
 class DocumentOut(BaseModel):
@@ -44,6 +48,9 @@ class QueryOut(BaseModel):
 
     @classmethod
     def from_domain(cls, a: Answer) -> "QueryOut":
+        numbered = list(enumerate(a.sources, start=1))
+        cited = {int(m) for m in _MARKER.findall(a.text)}
+        shown = [(i, s) for i, s in numbered if i in cited] or numbered
         return cls(
             answer=a.text,
             grounded=a.grounded,
@@ -58,6 +65,6 @@ class QueryOut(BaseModel):
                     score=round(s.score, 4),
                     text=s.chunk.text,
                 )
-                for i, s in enumerate(a.sources, start=1)
+                for i, s in shown
             ],
         )
