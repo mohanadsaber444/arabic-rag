@@ -68,7 +68,7 @@ with st.sidebar:
     for doc in docs:
         left, right = st.columns([4, 1])
         left.write(f"{doc['filename']} v{doc['version']} ({doc['status']})")
-        if right.button("Delete", key=doc["id"]):
+        if right.button("🗑️", key=doc["id"], help="حذف"):
             call("DELETE", f"/collections/{collection}/documents/{doc['id']}")
             st.rerun()
 

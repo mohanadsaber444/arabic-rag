@@ -1,11 +1,20 @@
 import hashlib
 import threading
 import time
+import unicodedata
 from collections import OrderedDict
 from collections.abc import Callable
 
 from app.domain.models import Answer
 from app.domain.ports import DocumentRepo
+from app.ingestion.normalize import normalize_for_embedding
+
+
+def normalize_question(question: str) -> str:
+    """Cache key form: ignore punctuation, extra spaces, case and Arabic diacritics."""
+    text = normalize_for_embedding(question).casefold()
+    text = "".join(" " if unicodedata.category(c).startswith("P") else c for c in text)
+    return " ".join(text.split())
 
 
 class CachedAnswerQuestion:
@@ -27,7 +36,7 @@ class CachedAnswerQuestion:
     def _key(self, collection: str, question: str, document_ids: list[str] | None) -> tuple:
         docs = sorted((d.id, d.status.value) for d in self._repo.list(collection))
         signature = hashlib.sha256(repr(docs).encode()).hexdigest()
-        normalized = " ".join(question.split()).casefold()
+        normalized = normalize_question(question)
         return (collection, normalized, tuple(sorted(document_ids or [])), signature)
 
     def execute(
