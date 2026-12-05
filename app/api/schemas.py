@@ -2,6 +2,7 @@ import re
 
 from pydantic import BaseModel, Field
 
+from app.application.excerpts import source_excerpt
 from app.domain.models import Answer, Document
 
 _MARKER = re.compile(r"\[(\d+)\]")
@@ -38,6 +39,7 @@ class SourceOut(BaseModel):
     page: int | None
     score: float
     text: str
+    excerpt: str
 
 
 class QueryOut(BaseModel):
@@ -64,6 +66,7 @@ class QueryOut(BaseModel):
                     page=s.chunk.page,
                     score=round(s.score, 4),
                     text=s.chunk.text,
+                    excerpt=source_excerpt(a.text, i, s.chunk.text),
                 )
                 for i, s in shown
             ],

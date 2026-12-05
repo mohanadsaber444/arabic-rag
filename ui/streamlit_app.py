@@ -73,7 +73,7 @@ with st.sidebar:
             st.rerun()
 
 st.title("Ask your documents")
-for message in st.session_state.messages:
+for m_i, message in enumerate(st.session_state.messages):
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         if message.get("data"):
@@ -84,7 +84,9 @@ for message in st.session_state.messages:
                 for s in data["sources"]:
                     page = f", page {s['page']}" if s["page"] else ""
                     st.markdown(f"**[{s['index']}] {s['filename']}{page}** (score {s['score']})")
-                    st.text(s["text"])
+                    st.text(s.get("excerpt") or s["text"])
+                    if st.toggle("عرض النص الكامل", key=f"full_{m_i}_{s['index']}"):
+                        st.text(s["text"])
 
 if question := st.chat_input("Type your question"):
     st.session_state.messages.append({"role": "user", "content": question})
