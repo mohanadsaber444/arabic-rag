@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 120
     top_k: int = 5
+    rel_cutoff: float = 0.0
     log_level: str = "INFO"
     log_json: bool = False
     api_key: str = ""

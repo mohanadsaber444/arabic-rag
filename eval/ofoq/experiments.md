@@ -14,3 +14,6 @@ Set: `eval/ofoq` (30 questions: 24 answerable, 6 unanswerable). Local models on 
 | A2 | 2026-11-29 | Reminder line in the user message: prefer the newest (q09 only) | q09 still wrong | - | - | - | Rejected, reverted |
 
 Known limitation (q09): two stale sources (FAQ and catalog v1.0) agree on a 14-day trial and the 7B model ignores the v2.0 update that cancelled it, even when it is ranked first. Prompt rules, source order and a reminder line did not fix it. A structural fix is needed: extract the version or effective date of each document at ingestion and drop superseded documents or order sources by date.
+
+## Experiment C: relative score cutoff (top_k=8)
+Retrieval-only eval: top_k=5 off = hit 100%, MRR 0.81; cutoff 0.8 and 0.7 = hit 88%, MRR 0.76 (answers ranked 4th are lost). Verdict: REJECTED, kept off (rel_cutoff=0). Displayed sources are filtered to cited ones in the API instead.

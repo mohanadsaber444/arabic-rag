@@ -21,7 +21,7 @@ class Container:
         self.store = QdrantVectorStore(s.qdrant_url)
         self.embedder = OllamaEmbedder(s.ollama_url, s.embedding_model)
         self.llm = OllamaLLM(s.ollama_url, s.llm_model)
-        self.retriever = Retriever(self.embedder, self.store, s.top_k)
+        self.retriever = Retriever(self.embedder, self.store, s.top_k, rel_cutoff=s.rel_cutoff)
         self.ingest = IngestDocument(
             self.repo,
             self.store,
