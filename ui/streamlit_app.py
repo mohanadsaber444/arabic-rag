@@ -1,4 +1,6 @@
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import streamlit as st
@@ -14,6 +16,30 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.session_state.setdefault("messages", [])
+
+
+@st.cache_resource
+def get_pool() -> ThreadPoolExecutor:
+    return ThreadPoolExecutor(max_workers=2)
+
+
+def post_query(collection: str, question: str) -> dict:
+    """Runs in a worker thread: it must not call any st.* function."""
+    try:
+        r = httpx.post(
+            f"{API}/collections/{collection}/query",
+            json={"question": question},
+            headers=HEADERS,
+            timeout=300,
+        )
+        body = r.json() if r.content else {}
+    except httpx.HTTPError:
+        return {"error": "Cannot reach the API. Is it running?"}
+    except ValueError:
+        return {"error": "ردّ غير صالح من الـ API"}
+    if r.status_code >= 400:
+        return {"error": body.get("message", f"Request failed ({r.status_code})")}
+    return body
 
 
 def call(method: str, path: str, **kwargs):
@@ -88,16 +114,34 @@ for m_i, message in enumerate(st.session_state.messages):
                     if st.toggle("عرض النص الكامل", key=f"full_{m_i}_{s['index']}"):
                         st.text(s["text"])
 
-if question := st.chat_input("Type your question"):
-    st.session_state.messages.append({"role": "user", "content": question})
-    with st.chat_message("user"):
-        st.markdown(question)
+
+def stop_search():
+    st.session_state.pending = None
+    st.session_state.messages.append({"role": "assistant", "content": "⏹ تم إيقاف البحث."})
+
+
+pending = st.session_state.get("pending")
+
+if pending is not None:
     with st.chat_message("assistant"):
-        with st.spinner("Searching..."):
-            data = call("POST", f"/collections/{collection}/query", json={"question": question})
-        if data:
-            st.markdown(data["answer"])
-            st.session_state.messages.append(
-                {"role": "assistant", "content": data["answer"], "data": data}
-            )
-            st.rerun()
+        st.button("⏹ إيقاف البحث", on_click=stop_search, key="stop_search")
+        status = st.empty()
+        dots = 0
+        while not pending.done():
+            dots = dots % 3 + 1
+            status.markdown("⏳ جارٍ البحث" + "." * dots)
+            time.sleep(0.5)
+        data = pending.result()
+    st.session_state.pending = None
+    if "error" in data:
+        st.session_state.messages.append({"role": "assistant", "content": f"⚠️ {data['error']}"})
+    else:
+        st.session_state.messages.append(
+            {"role": "assistant", "content": data["answer"], "data": data}
+        )
+    st.rerun()
+
+if question := st.chat_input("Type your question", disabled=pending is not None):
+    st.session_state.messages.append({"role": "user", "content": question})
+    st.session_state.pending = get_pool().submit(post_query, collection, question)
+    st.rerun()
