@@ -9,6 +9,7 @@ from app.config import Settings, get_settings
 from app.generation.generator import AnswerGenerator
 from app.infrastructure.ollama_embedder import OllamaEmbedder
 from app.infrastructure.ollama_llm import OllamaLLM
+from app.infrastructure.openai_compat_llm import OpenAICompatLLM
 from app.infrastructure.qdrant_store import QdrantVectorStore
 from app.infrastructure.sqlite_repo import SqliteDocumentRepo
 from app.retrieval.retriever import Retriever
@@ -20,7 +21,12 @@ class Container:
         self.repo = SqliteDocumentRepo(s.data_dir / "rag.db")
         self.store = QdrantVectorStore(s.qdrant_url)
         self.embedder = OllamaEmbedder(s.ollama_url, s.embedding_model)
-        self.llm = OllamaLLM(s.ollama_url, s.llm_model)
+        if s.llm_provider == "openai_compat":
+            if not (s.remote_base_url and s.remote_api_key and s.remote_model):
+                raise ValueError("RAG_REMOTE_* settings are required for openai_compat")
+            self.llm = OpenAICompatLLM(s.remote_base_url, s.remote_api_key, s.remote_model)
+        else:
+            self.llm = OllamaLLM(s.ollama_url, s.llm_model)
         self.retriever = Retriever(self.embedder, self.store, s.top_k, rel_cutoff=s.rel_cutoff)
         self.ingest = IngestDocument(
             self.repo,

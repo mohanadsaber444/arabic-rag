@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     chunk_overlap: int = 120
     top_k: int = 5
     rel_cutoff: float = 0.0
+    llm_provider: str = "ollama"
+    remote_base_url: str = ""
+    remote_api_key: str = ""
+    remote_model: str = ""
     log_level: str = "INFO"
     log_json: bool = False
     api_key: str = ""
