@@ -6,8 +6,7 @@ A question-answering system over your own documents, built for **Arabic and Engl
 
 It runs fully locally by default (Ollama + Qdrant, no API keys needed), and the design keeps every external piece behind an interface so the LLM, the embedding model, or the vector store can be swapped by touching one adapter file.
 
-<!-- Add a screenshot or short GIF of the UI here: docs/images/ui.png -->
-<!-- ![UI](docs/images/ui.png) -->
+![UI](docs/images/ui.png)
 
 <details>
 <summary><b>ملخص بالعربية</b></summary>
